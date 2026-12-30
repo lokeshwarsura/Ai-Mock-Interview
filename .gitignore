@@ -33,3 +33,15 @@ env/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Old datasets (large, licensed separately)
+/cream audio/
+/ravdess audio/
+/raf face/
+/mpigaze/
+/fer face/
+/firstimpression/
+/hr interview/
+/job/
+/reume dataset/
+/cse dataset questions/

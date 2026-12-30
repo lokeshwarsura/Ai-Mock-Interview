@@ -1,0 +1,18 @@
+<!-- Finds the face in five frames of each CREMA-D clip (strips made by strips.py), the way the app does. Put it in frontend/ and open it with the dev server; serve.py stores the results. -->
+<!doctype html><script type=module>
+import {FaceLandmarker,FilesetResolver} from '@mediapipe/tasks-vision'
+import {headOf} from '/src/lib/body.js'
+const U='http://127.0.0.1:5191/',N=128,WIDE=1.6
+window.go=async(names,part,parts)=>{const f=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')
+const L=await FaceLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1,outputFacialTransformationMatrixes:true,outputFaceBlendshapes:true})
+const list=names.filter((_,i)=>i%parts===part);let done=0,none=0
+const o=new OffscreenCanvas(N,N),x=o.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high'
+for(const n of list){const im=await createImageBitmap(await(await fetch(U+'strips/'+n+'.jpg')).blob());const w=im.width/5,h=im.height,c=new OffscreenCanvas(w,h),p=c.getContext('2d');const out=[]
+for(let k=0;k<5;k++){p.drawImage(im,k*w,0,w,h,0,0,w,h);const d=L.detect(c),pts=d.faceLandmarks?.[0];if(!pts){none++;continue}
+const X=pts.map(q=>q.x*w),Y=pts.map(q=>q.y*h),l=Math.min(...X),r=Math.max(...X),t=Math.min(...Y),b=Math.max(...Y),s=Math.max(r-l,b-t)*WIDE
+x.fillStyle='#000';x.fillRect(0,0,N,N);x.drawImage(c,(l+r)/2-s/2,(t+b)/2-s/2,s,s,0,0,N,N);const g=x.getImageData(0,0,N,N).data;const rgb=new Uint8Array(N*N*3);for(let i=0;i<N*N;i++)for(let j=0;j<3;j++)rgb[3*i+j]=g[4*i+j]
+const H=headOf(d.facialTransformationMatrixes[0].data);out.push(new Uint8Array(new Float32Array([...d.faceBlendshapes[0].categories.map(q=>q.score),H.side,H.up]).buffer),rgb)}
+await fetch(U+n+'.bin',{method:'POST',body:new Blob(out)});done++}
+return [done,none]}
+window.names=async()=>(await fetch(U+'list')).json() // Once for all parts, because the list shrinks as clips are done.
+window.ready=1</script>

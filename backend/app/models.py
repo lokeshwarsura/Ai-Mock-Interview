@@ -1,86 +1,134 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Text
-from sqlalchemy.orm import relationship
-from datetime import datetime
-from backend.app.database import Base
+from datetime import datetime, timezone
 
-class ResumeInfo(Base):
-    __tablename__ = "resumes"
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-    id = Column(Integer, primary_key=True, index=True)
-    filename = Column(String, index=True)
-    parsed_skills = Column(Text)  # JSON list of skills
-    matched_job_title = Column(String)
-    job_match_score = Column(Float)
-    custom_questions = Column(Text)  # JSON list of tailored questions
-    created_at = Column(DateTime, default=datetime.utcnow)
+from .database import Base
 
-class InterviewSession(Base):
-    __tablename__ = "interview_sessions"
+CAMERA_STOPS_ALLOWED = 3  # Two warnings; the third stop suspends the interview.
 
-    id = Column(Integer, primary_key=True, index=True)
-    candidate_name = Column(String, index=True)
-    job_role = Column(String)
-    experience_level = Column(String)  # 'fresher', 'mid', 'senior'
-    
-    # Core scores
-    overall_score = Column(Float, default=0.0)
-    confidence_score = Column(Float, default=0.0)
-    communication_score = Column(Float, default=0.0)
-    technical_score = Column(Float, default=0.0)
-    
-    # Multi-modal metrics
-    eye_contact_ratio = Column(Float, default=0.0)
-    smile_rate = Column(Float, default=0.0)
-    vocal_confidence = Column(Float, default=0.0)
-    fluency = Column(Float, default=0.0)
-    filler_word_count = Column(Integer, default=0)
-    grammar_score = Column(Float, default=0.0)
-    speaking_pace = Column(Float, default=0.0)  # words per minute
-    
-    # Big Five personality scores
-    extraversion = Column(Float, default=0.0)
-    neuroticism = Column(Float, default=0.0)
-    agreeableness = Column(Float, default=0.0)
-    conscientiousness = Column(Float, default=0.0)
-    openness = Column(Float, default=0.0)
-    
-    # Emotion ratios
-    happy_ratio = Column(Float, default=0.0)
-    sad_ratio = Column(Float, default=0.0)
-    neutral_ratio = Column(Float, default=0.0)
-    angry_ratio = Column(Float, default=0.0)
-    fear_ratio = Column(Float, default=0.0)
-    surprise_ratio = Column(Float, default=0.0)
-    
-    # Actionable AI Feedback
-    strengths = Column(Text)  # JSON list
-    weaknesses = Column(Text)  # JSON list
-    improvement_tips = Column(Text)  # JSON list
-    
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    responses = relationship("QuestionResponse", back_populates="session", cascade="all, delete-orphan")
 
-class QuestionResponse(Base):
-    __tablename__ = "question_responses"
+def utcnow() -> datetime:
+    """Naive UTC, so SQLite and Postgres compare the same way."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
-    id = Column(Integer, primary_key=True, index=True)
-    session_id = Column(Integer, ForeignKey("interview_sessions.id"))
-    
-    question_text = Column(Text)
-    category = Column(String)
-    ideal_answer = Column(Text)
-    candidate_transcript = Column(Text)
-    
-    # Response metrics
-    relevance_score = Column(Float, default=0.0)
-    grammar_score = Column(Float, default=0.0)
-    filler_count = Column(Integer, default=0)
-    confidence_score = Column(Float, default=0.0)
-    
-    # Video & Speech metrics for this answer
-    dominant_emotion = Column(String)
-    eye_contact_ratio = Column(Float, default=0.0)
-    speech_fluency = Column(Float, default=0.0)
-    
-    session = relationship("InterviewSession", back_populates="responses")
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    password_hash: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    tokens: Mapped[list["AuthToken"]] = relationship(cascade="all, delete-orphan")
+    resumes: Mapped[list["ResumeProfile"]] = relationship(cascade="all, delete-orphan")
+    interviews: Mapped[list["Interview"]] = relationship(cascade="all, delete-orphan")
+
+
+class AuthToken(Base):
+    __tablename__ = "auth_tokens"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class ResumeProfile(Base):
+    """Only the file name, the skills and a few lines about their work are kept, never the whole resume."""
+
+    __tablename__ = "resume_profiles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    filename: Mapped[str] = mapped_column(String(200))
+    # {"skills": [{"name", "used", "evidence", "confirmed"}], "work": [lines]}. Older rows hold only the list, or plain names.
+    skills: Mapped[dict | list] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    @property
+    def found(self) -> list[dict]:
+        skills = self.skills["skills"] if isinstance(self.skills, dict) else self.skills
+        return [s if isinstance(s, dict) else {"name": s, "used": None} for s in skills]
+
+    @property
+    def work(self) -> list[str]:
+        """The lines that questions about their own work come from."""
+        if isinstance(self.skills, dict):
+            return self.skills["work"]
+        return list(dict.fromkeys(s["evidence"] for s in self.found if s.get("evidence")))
+
+    @property
+    def confirmed(self) -> bool:
+        """True once the person has checked the list."""
+        return bool(self.found) and all(s.get("confirmed") for s in self.found)
+
+
+class Interview(Base):
+    __tablename__ = "interviews"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(60))
+    level: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    answers: Mapped[list["Answer"]] = relationship(
+        back_populates="interview", cascade="all, delete-orphan", order_by="Answer.position"
+    )
+    camera_stops: Mapped[list["CameraStop"]] = relationship(cascade="all, delete-orphan")
+
+    @property
+    def suspended(self) -> bool:
+        return len(self.camera_stops) >= CAMERA_STOPS_ALLOWED
+
+
+class CameraStop(Base):
+    """One time the camera stopped during an interview. `number` counts from 1."""
+
+    __tablename__ = "camera_stops"
+
+    interview_id: Mapped[int] = mapped_column(ForeignKey("interviews.id", ondelete="CASCADE"), primary_key=True)
+    number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    stopped_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Answer(Base):
+    """One question and, once submitted, the reply to it."""
+
+    __tablename__ = "answers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    interview_id: Mapped[int] = mapped_column(ForeignKey("interviews.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int]
+    question_key: Mapped[str] = mapped_column(String(40))  # follow-ups: "f:<parent answer id>"
+    question: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(String(60))
+    kind: Mapped[str] = mapped_column(String(20))  # introduction | experience | technical | motivation | behavioural
+    reference_answer: Mapped[str] = mapped_column(Text)
+
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    transcript: Mapped[str] = mapped_column(Text, default="")
+    delivery: Mapped[dict | None] = mapped_column(JSON)
+    camera: Mapped[dict | None] = mapped_column(JSON)  # also the voice and face readings over time
+
+    # open | scored. Older rows can hold other values.
+    score_status: Mapped[str] = mapped_column(String(20), default="open")
+    scoring_started_at: Mapped[datetime | None] = mapped_column(DateTime)
+    score: Mapped[float | None] = mapped_column(Float)  # 0-100
+    evaluation: Mapped[dict | None] = mapped_column(JSON)
+
+    interview: Mapped[Interview] = relationship(back_populates="answers")
+
+    @property
+    def is_follow_up(self) -> bool:
+        return self.question_key.startswith("f:")
+
+    @property
+    def parent(self) -> "Answer | None":
+        if not self.is_follow_up:
+            return None
+        parent_id = int(self.question_key[2:])
+        return next((a for a in self.interview.answers if a.id == parent_id), None)

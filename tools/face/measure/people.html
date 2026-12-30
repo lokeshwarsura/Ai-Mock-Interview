@@ -1,0 +1,70 @@
+<!--
+  What the site sees in people who simply talk to their webcam. It runs the site's own camera code on pictures of videos, one every
+  0.3 seconds, named people/<person>_<number>.jpg. Start serve.py in the folder that holds them, put this file in frontend/, start the
+  dev server and open /people.html. The page shows a summary, and serve.py writes what the site would send to its server to people.json.
+-->
+<!doctype html>
+<pre id="page">Loading…</pre>
+<script type="module">
+  import { FaceLandmarker, FilesetResolver, HandLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
+  import { summariseBody } from '/src/lib/body.js'
+  import { FaceCamera, summariseCamera } from '/src/lib/camera.js'
+  import { EMOTIONS, FACE_SIZE, FaceMood, UsualFace } from '/src/lib/faceMood.js'
+  import { readFaces } from '/src/lib/recorder.js'
+
+  const SERVER = 'http://127.0.0.1:5191/'
+  const MODELS = 'https://storage.googleapis.com/mediapipe-models/'
+  let clock = 0
+  performance.now = () => clock // The site follows a face from one look to the next by the time between them.
+
+  const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')
+  const mood = await FaceMood.open()
+  const open = (kind, model, more) => kind.createFromOptions(files, { baseOptions: { modelAssetPath: MODELS + model }, runningMode: 'VIDEO', ...more })
+
+  async function watch(pictures) {
+    const [finder, body, hands] = await Promise.all([
+      open(FaceLandmarker, 'face_landmarker/face_landmarker/float16/1/face_landmarker.task', { outputFacialTransformationMatrixes: true, outputFaceBlendshapes: true }),
+      open(PoseLandmarker, 'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'),
+      open(HandLandmarker, 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', { numHands: 2 }),
+    ])
+    const small = Object.assign(document.createElement('canvas'), { width: FACE_SIZE, height: FACE_SIZE })
+    const pen = Object.assign(small.getContext('2d', { willReadFrequently: true }), { imageSmoothingQuality: 'high' })
+    const video = document.createElement('canvas') // Stands in for the video.
+    const camera = Object.assign(new FaceCamera(), { finder, body, hands, mood, pen, video, face: new UsualFace(mood.layer.resting) })
+    const looks = []
+    for (const [i, name] of pictures.entries()) {
+      const picture = await createImageBitmap(await (await fetch(`${SERVER}people/${name}`)).blob())
+      video.width = video.videoWidth = picture.width
+      video.height = video.videoHeight = picture.height
+      video.getContext('2d').drawImage(picture, 0, 0)
+      clock = 1000 + 300 * i
+      looks.push({ t: 0.3 * i, ...(await camera.look()) })
+    }
+    ;[finder, body, hands].forEach((model) => model.close())
+    const places = camera.gaze.label(looks.map((look) => look.point))
+    const eyes = Object.fromEntries(['contact', 'down', 'away'].map((place) => [place, places.filter((p) => p === place).length]))
+    return { ...summariseCamera(looks), ...readFaces(looks, camera), body: summariseBody(looks), eyes }
+  }
+
+  function summary(people) {
+    const rows = people.map(({ in_frame, facing_screen, body, eyes, expressions }) => {
+      const faces = expressions?.reduce((a, b) => a + b)
+      const looks = eyes.contact + eyes.down + eyes.away
+      return { in_frame, facing_screen, ...body, ...(looks && { on_screen: eyes.contact / looks, down: eyes.down / looks }), ...(faces && Object.fromEntries(EMOTIONS.map((name, i) => [name, expressions[i] / faces]))) }
+    })
+    const lines = [...new Set(rows.flatMap(Object.keys))].map((key) => {
+      const values = rows.map((row) => row[key]).filter((v) => typeof v === 'number').sort((a, b) => a - b)
+      return `${key.padEnd(16)}${[0.05, 0.25, 0.5, 0.75, 0.95].map((p) => values[Math.floor(p * values.length)].toFixed(2)).join('  ')}   ${values.length}`
+    })
+    return `${people.length} people. Number 5, 25, 50, 75 and 95 of 100, and how many were measured:\n\n${lines.join('\n')}`
+  }
+
+  const names = await (await fetch(`${SERVER}people-list`)).json()
+  const results = {}
+  for (const [person, pictures] of Object.entries(Object.groupBy(names, (name) => name.replace(/_\d+\.jpg$/, '')))) {
+    results[person] = await watch(pictures)
+    page.textContent = summary(Object.values(results))
+  }
+  await fetch(`${SERVER}people.json`, { method: 'POST', body: JSON.stringify(results) })
+  document.title = 'Done'
+</script>

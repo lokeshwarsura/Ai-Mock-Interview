@@ -1,0 +1,119 @@
+# Answers written for testing the rules in listening.py, and not used to write them. The letters say what is in each one,
+# as judged by hand: S situation, A own actions, R result for the stories; R reason, E example, S step now, O outcome for the others.
+# stories
+SAR | the project i'm most proud of is a bus tracker for our town. i did the map and the driver app, my friend did the server. about two hundred people use it every day
+SA | in my final year i made a face attendance system with python and opencv
+| i am proud of all my projects because i worked hard on each of them
+SAR | my grandfather wanted to know what i do. i compared a database to his shop ledger and a query to asking the clerk. he laughed and explained it to my aunt the next day
+SA | at a trade fair visitors asked how our sensor works. i drew it on a napkin
+SAR | we had to pick a payment provider in one day and i couldn't test them all. i read the complaints about each one and took the one with the best support. it has worked for two years without trouble
+A | i just went with my gut feeling and chose one
+S | during the exams there was a lot of pressure on all of us
+SA | when two people were ill at the same time i covered both of their shifts for a week
+SA | in a group assignment one person did nothing. i spoke to them alone before going to the teacher
+| i would talk to the person first and then inform the manager
+SAR | i promised a feature for friday and on wednesday i knew that i wouldn't make it. i told my lead the same day and offered a smaller version. we shipped that on friday and the rest a week later
+SR | our thesis was due on monday and the printer broke. we lost a day but the professor accepted it
+SAR | the team wanted to write our own login. i showed them a list of what can go wrong and built the other option in an afternoon. they agreed, and we never had a problem with it
+SA | our stock list was on paper. i typed everything into a sheet and taught my uncle how to use it
+SA | i once tried to learn guitar from an app. i switched to a teacher after two months
+SAR | i worked with a designer who never wrote anything down, and i write everything down. i began sending her a photo of my notes after every talk and she corrected them. our screens needed far fewer changes after that
+SAR | while i was checking the invoices i noticed that one supplier was paid twice every month. i went back through two years and wrote it up. we got back about three lakh rupees
+S | in my internship there was a mistake in the price list that no one had seen
+SA | a man came to the counter with a broken laptop and he was very angry. i gave him a chair and a coffee and then looked at the machine
+SAR | the client wanted the site before diwali. i left out the animations and kept the payment part clean. we went live two days early and added the rest in january
+SAR | i had to tell our sponsor that the event was cancelled. i called instead of writing and offered to send the money back the same day. he thanked me and sponsored us again the next year
+| saying no is difficult for me but i do it politely
+SA | for our department day i planned the timetable, found the speakers and ordered the tea
+SAR | i joined a team in another city where everyone spoke kannada. i learned the greetings, ate lunch with them every day and asked a lot of questions. after a month i was the one who trained the next newcomer
+S | in my first job everything was new for me, the tools and the people
+SAR | i mixed up two versions of a contract and sent the old one. i rang the customer before they noticed and sent the right one. they were fine with it, and now i put the date in every file name
+SA | last year i decided to read one technical book a month. i put the dates in my calendar and joined a reading group
+SAR | in december we had two releases and half the team was away. i asked our lead which one mattered more, and i moved the second one to january. the first went out without a single bug
+SAR | the numbers in our report never matched the bank. i checked one day by hand and saw that refunds were counted twice. i corrected the query and the numbers have matched since
+SAR | yeah so in college we had this event management site and the payment page kept failing so what i did was i logged every request and i saw that it timed out and i increased the limit and retried it once and then it was fine nobody complained after
+SA | um so basically in my internship i was given a big excel file with sales data and i wrote a python script to clean it and make charts
+S | so there was this one project where we had to build a chat application and the team was four members and the deadline was like two weeks
+| i think teamwork is very important and communication is the key and everybody should respect each other
+SAR | my friend and i were making a game for the science fair and he wanted three levels but we had only two days so i said lets do one level properly and i drew the characters and he coded the jumps and we got second prize
+SA | when the manager was on leave i handled the daily stand up and i answered the client mails also
+SA | our lab computers were very slow so i removed the old software and added more memory in ten of them
+A | i learned react by myself and i made a to do app and a weather app
+| i would first understand the problem then break it into parts and then solve each part
+SAR | there was a bug in the login and only some people had it and i asked one of them to share the screen with me and i noticed the time on the laptop was wrong so i changed the check to allow five minutes and the tickets stopped coming
+SA | in our apartment people were always fighting about parking so i drew a plan and put it on the notice board
+SAR | last semester i was failing in physics so i joined a study group and solved old papers every sunday and i got eighty two in the final
+S | we had a teammate who never came to the meetings and it was very hard for all of us
+SAR | the client was angry that the report was late and i called him and explained what happened and i promised a date and i sent it one day before that and he renewed the contract
+SA | so for the college website i had to work with a photographer and i made a shared folder and a list of the pictures that we needed
+| my biggest achievement is that i am a self made person and my family is proud of me
+SAR | we were three people for a job of six and i asked the head to drop one feature and i wrote the plan again and it went ok we finished on the last evening
+SA | i was the class representative and there was a clash in the exam dates so i collected signatures and talked to the dean
+SAR | in my first week at work i broke the test server and i was so scared but i told my senior immediately and he showed me how to restore it and it took ten minutes and i wrote a note about it for the next new person
+A | i just reinstalled it and changed the password
+SA | during covid my cousin could not go to school so i taught her maths on video calls three times a week
+SAR | our canteen threw away a lot of food so i counted the plates for a week and showed the numbers to the owner and now they cook less and it saves them money
+S | in the previous company there was a lot of legacy code without any tests
+SAR | i was asked to train five interns and at first they were bored so i gave them a real bug each instead of slides and by friday three of the bugs were closed
+# motivation
+m0 | R | i want to be a developer as i find it satisfying to turn an idea into something real
+m0 | E | when i was in school i repaired phones for the neighbours and later i moved on to writing small apps for them
+m0 |  | it pays well and everyone says it has a bright future
+m0 | RE | my first program was a timetable for my mother's bakery. she still uses it, and that is why i chose computer science
+m0 |  | i have completed my degree in this field and i would like to use what i studied
+m1 | R | room to grow. i've done the same kind of tasks for two years and i feel i'm standing still
+m1 |  | flexible timing, work from home and good increments
+m1 | RE | a team that reviews each other's code. at my previous company nobody looked at my work, so i kept making the same mistakes for months
+m1 | R | i'd like to be close to real customers because then i can see if my work is any use
+m1 |  | any role that suits my profile is fine for me
+m2 | R | i love drawing diagrams of how a system fits together, it calms me down
+m2 | E | two weeks ago i was trying to get a map to load faster and i missed my bus
+m2 |  | i think testing and fixing errors
+m2 | RE | for my thesis i spent whole nights on one graph. i enjoy the moment when a number finally explains itself
+m2 |  | i can work long hours on anything
+m3 | R | quiet teams, since i need time to think before i answer
+m3 | E | in our robotics club we were eight people from four departments and everyone had one job
+m3 |  | a team which is supportive and positive
+m3 | RE | mixed teams. at my last internship there was a nurse in our group, and she saw problems that none of us engineers would have noticed, so the app got a lot better
+m3 |  | i can adjust with anyone
+m4 | EO | i stay calm under stress. last diwali our shop's website went down and i got it back in twenty minutes while my boss was on the phone with customers
+m4 |  | my strength is that i never give up and i am a good listener
+m4 | E | i'm good with people. at my part time job in a call centre i was always given the angry callers
+m4 | EO | explaining things. i wrote a two page guide for our build system and after that nobody asked me about it again
+m4 | EO | i learn fast. i had never used flutter, but i taught myself in ten days and we presented a working app to the client
+m4 |  | positive attitude, adaptability and time management
+m4 | E | details. i was the one who checked every report before it went out during my internship
+m5 | EO | that i'm reliable. in third year two people dropped out of our project and i took on their parts, and we got the highest grade in the class
+m5 |  | they would say i am always smiling and ready to help
+m5 | E | my teacher used to say i was the one who asked why. i once asked about a formula for a whole lesson
+m5 | EO | that i make things simple. i turned a forty slide deck into one page for our team and the director used it in the board meeting
+m5 |  | hard working and disciplined i guess
+m5 | E | probably that i notice small things. i was the person who spotted a wrong date on our farewell invitation
+m6 | S | i get nervous with new people. now i try to talk to one person i don't know at every event
+m6 | ES | delegating. in my last project i did nearly everything alone and got sick. since then i write down who does what at the start of the week
+m6 |  | i find maths difficult but i manage somehow
+m6 | S | i'm slow at writing english, so i've joined a writing group and i keep a diary in english
+m6 | E | i got a bad mark in statistics because i left everything for the last week
+m6 |  | nothing really, i think i am good at most things
+m6 | S | my accent. i am working with a coach and i record myself reading aloud
+m7 | S | i would like to run my own team. i've already started leading our weekly meeting
+m7 | R | a specialist in databases, because every company i know struggles with them
+m7 | RS | i'd like to teach as well as build. i enjoy it when somebody suddenly gets it, and i'm giving a free class at my old school this year
+m7 |  | i want to be at a high position and earn respect
+m7 |  | maybe a manager or team lead
+m7 | S | i'd like to have released something of my own. on weekends i am building a small budgeting app
+m8 | EO | i've done this work before. last year i moved a shop with nine thousand products to a new system and they didn't lose a single order
+m8 |  | i am passionate about technology and i learn quickly
+m8 | EO | because i finish what i start. i rewrote our attendance tool in my free time and three other departments now use it
+m8 | E | i understand your customers. i spent two summers selling insurance door to door
+m8 |  | i need this job and i will do my best
+m8 | EO | i can work across teams. in my internship i sat with sales for a week and the feature we built after that cut their paperwork in half
+m9 | R | i would listen first. if you change things before you know why they are there you break something
+m9 |  | meet the team, set up my laptop and read documents
+m9 | RE | i'd write down everything that confuses me as a newcomer. i did that at my last place and it became the guide for the next person, so it's worth the time
+m9 | R | sit with support for two days, because they hear every complaint
+m10 | ER | i grew up helping in my parents' restaurant. that taught me to stay friendly when twenty people want something at once, which is useful in any team
+m10 | E | i play the violin and last year i played in front of three hundred people
+m10 |  | no, nothing special
+m10 | R | i'm a bit deaf in one ear, so please sit on my right side, i follow meetings better that way
+m10 |  | i am honest and loyal

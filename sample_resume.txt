@@ -1,0 +1,6 @@
+John Doe
+Software Engineer
+Skills: Python, FastAPI, React, SQL, Git, Docker, Machine Learning.
+Experience:
+- Developed backend REST APIs using FastAPI and Python.
+- Designed dynamic frontend components with React.js.

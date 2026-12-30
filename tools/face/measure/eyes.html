@@ -1,0 +1,35 @@
+<!-- Finds the head and the eyes in the photos of eyes.py, and stores them as eyes.json. Put it in frontend/ and open it with the dev server while serve.py runs. -->
+<!doctype html>
+<pre id="page">Loading…</pre>
+<script type="module">
+  import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision'
+
+  const SERVER = 'http://127.0.0.1:5191/'
+  const POINTS = [468, 33, 133, 159, 145, 473, 362, 263, 386, 374]
+  const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')
+  const finder = await FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task' },
+    runningMode: 'IMAGE',
+    outputFacialTransformationMatrixes: true,
+    outputFaceBlendshapes: true,
+  })
+  const found = {}
+  const names = await (await fetch(`${SERVER}eyes-list`)).json()
+  for (const [i, name] of names.entries()) {
+    const photo = await createImageBitmap(await (await fetch(`${SERVER}eyes/${name}`)).blob())
+    const small = new OffscreenCanvas(640, Math.round((photo.height * 640) / photo.width)) // As wide as the site's own pictures.
+    small.getContext('2d').drawImage(photo, 0, 0, small.width, small.height)
+    const { faceLandmarks: [face], facialTransformationMatrixes, faceBlendshapes } = finder.detect(small)
+    if (i % 50 === 0) page.textContent = `${i} of ${names.length}`
+    if (!face) continue
+    found[name] = {
+      aspect: small.width / small.height,
+      matrix: [...facialTransformationMatrixes[0].data],
+      movements: Object.fromEntries(faceBlendshapes[0].categories.filter((c) => /^(eye|mouthSmile)/.test(c.categoryName)).map((c) => [c.categoryName, c.score])),
+      points: Object.fromEntries(POINTS.map((p) => [p, { x: face[p].x, y: face[p].y, z: face[p].z }])),
+    }
+  }
+  await fetch(`${SERVER}eyes.json`, { method: 'POST', body: JSON.stringify(found) })
+  page.textContent = `${Object.keys(found).length} faces in ${names.length} photos`
+  document.title = 'Done'
+</script>

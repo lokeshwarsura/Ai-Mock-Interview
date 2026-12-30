@@ -1,0 +1,12 @@
+<!-- Measures the 52 small movements on FER2013 photos (48x48 grey pixels, 500 a file). Used like frames.html. -->
+<!doctype html><script type=module>
+import {FaceLandmarker,FilesetResolver} from '@mediapipe/tasks-vision'
+const U='http://127.0.0.1:5191/'
+window.load=async()=>{const f=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')
+return FaceLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1,outputFacialTransformationMatrixes:true,outputFaceBlendshapes:true,minFaceDetectionConfidence:.3,minFacePresenceConfidence:.3})}
+window.go=async(part,parts)=>{const L=await load();const s=new OffscreenCanvas(48,48),sx=s.getContext('2d'),c=new OffscreenCanvas(288,288),x=c.getContext('2d');x.imageSmoothingQuality='high';let ok=0,all=0
+const files=(await(await fetch(U+'fblist')).json()).filter((_,i)=>i%parts===part)
+for(const f of files){const a=new Uint8Array(await(await fetch(U+'fb/'+f)).arrayBuffer()),n=a.length/2304,o=new Float32Array(n*52).fill(-1)
+for(let k=0;k<n;k++){const d=sx.createImageData(48,48);for(let i=0;i<2304;i++){const v=a[k*2304+i];d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=v;d.data[4*i+3]=255}sx.putImageData(d,0,0);x.fillStyle='#777';x.fillRect(0,0,288,288);x.drawImage(s,48,48,192,192);const r=L.detect(c);all++;if(r.faceBlendshapes?.[0]){ok++;r.faceBlendshapes[0].categories.forEach((q,j)=>o[k*52+j]=q.score)}}
+await fetch(U+f+'.bl',{method:'POST',body:o})}return [ok,all]}
+window.ready=1</script>
