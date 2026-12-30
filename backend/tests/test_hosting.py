@@ -35,6 +35,8 @@ def test_small_hosts_get_the_lean_model_setting():
     code = "from backend.app import matching; print(matching._match().session.get_session_options().enable_cpu_mem_arena)"
     assert out(code) == "True"
     assert out(code, RENDER="true") == "False"
+    threads = "from backend.app import matching; print(matching._match().session.get_session_options().intra_op_num_threads)"
+    assert out(threads, RENDER="true") == "1" and out(threads) == "2"
 
 
 def test_two_requests_at_once_load_a_model_only_once():
@@ -51,3 +53,22 @@ threads = [threading.Thread(target=f) for f in [matching._check, matching._check
 print(len(loads))
 """
     assert out(code) == "2"
+
+
+def test_small_hosts_give_the_models_a_little_at_a_time():
+    """On Linux one large batch took hundreds of MB and got the server killed."""
+    code = """
+from backend.app import matching
+sizes = {}
+for name, model in (("check", matching._check()), ("match", matching._match())):
+    real = model.session.run
+    def spy(outputs, feed, real=real, name=name):
+        sizes.setdefault(name, []).append(len(feed["input_ids"]))
+        return real(outputs, feed)
+    model.session = type("S", (), {"run": staticmethod(spy)})()
+judged = matching.judge([("A list can change.", "A tuple can change.")] * 5)
+vectors = matching.embed(["one short line"] * 20)
+print(len(judged), len(vectors), max(sizes["check"]), max(sizes["match"]))
+"""
+    assert out(code, RENDER="true") == "5 20 1 8"
+    assert out(code) == "5 20 5 20"

@@ -5,6 +5,7 @@ So a second model checks whether the answer contradicts the reference. Models: a
 nli-deberta-v3-xsmall, both Apache 2.0.
 """
 
+import ctypes
 import os
 import re
 from functools import lru_cache
@@ -22,8 +23,16 @@ MAY_CONTRADICT, CONTRADICTS, SURELY_CONTRADICTS = 0.4, 0.6, 0.95
 SUPPORTS = 0.7
 MIXED_UP, MAYBE_MIXED_UP, RIGHT_WAY_ROUND = -0.07, -0.03, 0.1
 COVERED = (0.44, 0.65)
-_busy = BoundedSemaphore(4)  # Models running at once. More only makes everyone wait longer.
-_scoring = BoundedSemaphore(4)  # Answers being scored at once. The rest wait in line, so other requests get their turn.
+# Render's free plan has 512 MB, and Linux needs far more for these models than Windows does. There they are loaded and fed
+# sparingly, which is slower: one large batch alone took hundreds of MB.
+SMALL_HOST = bool(os.getenv("RENDER"))
+if SMALL_HOST and hasattr(ctypes, "CDLL") and os.name == "posix":
+    libc = ctypes.CDLL(None)
+    if hasattr(libc, "mallopt"):  # glibc: a few shared pools, and big blocks go back to the system as soon as they are freed.
+        libc.mallopt(-8, 2)  # M_ARENA_MAX
+        libc.mallopt(-3, 131_072)  # M_MMAP_THRESHOLD
+_busy = BoundedSemaphore(1 if SMALL_HOST else 4)  # Models running at once. More only makes everyone wait longer.
+_scoring = BoundedSemaphore(1 if SMALL_HOST else 4)  # Answers being scored at once. The rest wait, so other requests get a turn.
 
 
 class _Model:
@@ -34,8 +43,13 @@ class _Model:
         self.tokenizer = tokenizer.compile()
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
-        # Render's free plan has 512 MB. Without the arena these two models keep about 140 MB less, and run slower.
-        options.enable_cpu_mem_arena = not os.getenv("RENDER")
+        self.rows = None  # Texts given to the model in one go. None: all of them.
+        if SMALL_HOST:
+            options.intra_op_num_threads = 1  # A part of one core is all there is; a second thread only competes for it.
+            options.enable_cpu_mem_arena = False  # Memory is handed back after each run.
+            self.rows = 1 if folder == "check" else 8
+            if folder == "check":  # The optimised copy of this model takes 400 MB on Linux; as saved it takes 135.
+                options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
         self.session = ort.InferenceSession(str(MODELS / folder / "model.onnx"), options)
         self.inputs = {i.name for i in self.session.get_inputs()}
 
@@ -56,8 +70,11 @@ class _Model:
         ids = np.array([e.ids for e in encoded], dtype=np.int64)
         mask = np.array([e.attention_mask for e in encoded], dtype=np.int64)
         feed = {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)}
+        feed = {k: v for k, v in feed.items() if k in self.inputs}
+        step = self.rows or len(ids)
         with _busy:
-            return self.session.run(None, {k: v for k, v in feed.items() if k in self.inputs})[0], mask
+            found = [self.session.run(None, {k: v[i:i + step] for k, v in feed.items()})[0] for i in range(0, len(ids), step)]
+        return np.concatenate(found), mask
 
 
 @lru_cache
