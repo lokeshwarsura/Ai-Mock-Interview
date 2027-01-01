@@ -163,8 +163,8 @@ Key points stay on the server until the interview is finished.
 ### Clone and install
 
 ```bash
-git clone https://github.com/lokeshwarsura/Ai-interview.git
-cd Ai-interview
+git clone https://github.com/lokeshwarsura/Ai-Mock-Interview.git
+cd Ai-Mock-Interview
 
 uv venv --python 3.12
 uv pip install -r backend/requirements-dev.txt
