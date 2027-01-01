@@ -1,0 +1,18 @@
+# How accurate it is
+
+How well it works, as tested on 2026-12-30:
+
+- **Answers about a skill:** on 66 answers that weren't used to set the scoring, the 38 good ones averaged 79 and the 28 wrong ones 21. It noticed 26 of the 28 wrong ones as saying the opposite, and accused 2 of the 38 good ones by mistake. On 18 new questions that compare two things, it noticed 15 of 18 answers with the two mixed up (16 after one last adjustment), and accused none of the right ones. All of these answers were written for the test, not given by candidates.
+- **Answers about yourself:** what you did, what came of it, a reason or an example was recognised correctly about 96% of the time, on answers that weren't used to write the rules.
+- **Soft skills:** 350 short clips of people talking to a webcam had been rated by viewers (ChaLearn First Impressions). The scales were set on 200 of these people and checked on the other 150. There, a higher soft-skill score went with "I would invite this person to an interview", but only loosely (0.26, where 1 is perfect and 0 is none). About 0.3 is as good as such measurements get. The same person talking the same way twice gets 4 to 10 points more or less.
+- **Eyes:** on photos of 15 people at their own laptops (MPIIFaceGaze), judged by weights fitted on the others, looking at the screen was recognised 96% of the time. A look past its edge was noticed 60% of the time when it was 5 to 8 degrees off, about 70% at 8 to 12, and almost always beyond that. The app learns where each person's screen is from a question they start to read and a button they click.
+- **Face emotion (FER):** people who only look at their laptop are read as neutral 96% of the time, and people talking to a webcam 86%. On videos of 91 actors it had never seen (CREMA-D), 62% were right over six expressions: neutral 95%, happy 89%, disgusted 72%, angry 53%, afraid 48%, sad 30%. On new photos (FER2013), 66% over seven. On 24 actors recorded elsewhere (RAVDESS), smiles were still found 80% of the time, but sad and angry faces only about 3 times in 10, and surprise almost never.
+- **Voice emotion (SER):** ordinary talk was heard as calm 96% of the time in meetings (67 people it had never heard) and 94% in webcam clips. Moods that actors put on were right 71% of the time (91 new people, guessing gives 25%), and confident or unsure 85%. On RAVDESS that fell to 52% and 62%, and low (4%) and unsure (10%) voices were almost always missed: they pass as calm and sure.
+- **"Um"s, pauses and pace:** browsers leave "um" out of the text, so a small layer listens for it. It finds about 7 in 10 of them, and a third of those it hears are something else, so over many people the count comes out right to within 5%, with a fan running too. For one person it can be further off. The sound also gives the number of words (96% of the real number over 350 webcam clips), which shows when the browser missed part of an answer.
+- **Body language:** hands are found by their own model. In photos of people making signs (HaGRID), it found 92% to 100% of raised hands, and a finger on the lips counted as a hand at the face 96% of the time, a hand at the ear 73%. In 508 pictures of people whose hands never showed, it saw none. Shoulder tilt was right to within about 1.5 degrees on computer-made pictures. Swaying and gestures were never compared with what a person would say.
+- **Words:** sentiment right 69% of the time, and one of eight emotions 56%, on the test comments of GoEmotions. Those are written, so expect less on speech.
+
+All moods and expressions above were acted. Nothing has been checked yet on interviews recorded with this app.
+
+Scores are for practice. Don't use them to choose who to hire.
+
