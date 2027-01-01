@@ -1,5 +1,12 @@
 # AI Mock Interview
 
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![FastAPI 0.170](https://img.shields.io/badge/FastAPI-0.170-009688?logo=fastapi&logoColor=white)
+![SQLite or PostgreSQL](https://img.shields.io/badge/Database-SQLite%20%7C%20PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![ONNX Runtime 1.32](https://img.shields.io/badge/ONNX%20Runtime-1.32-005CED?logo=onnx&logoColor=white)
+![MediaPipe 1.5](https://img.shields.io/badge/MediaPipe-1.5-0097A7?logo=mediapipe&logoColor=white)
+
 **A resume-based interview practice app** built with React, FastAPI and small open models that run on your own server and in your browser.
 
 Add your resume, check the skills it shows, then answer questions about your own work, spoken or typed. The report shows what you know, how you came across and what to practise next. It is a practice tool, not a way to judge or hire people. No paid services, no API keys.
